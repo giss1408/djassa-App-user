@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/providers.dart';
+import '../core/remote_config.dart';
 import '../l10n/strings.dart';
 import '../ui/theme.dart';
 import 'home_tab.dart';
@@ -62,16 +63,21 @@ class _AppShellState extends ConsumerState<AppShell> {
   Widget build(BuildContext context) {
     // Signing in or out reloads the tabs that show the customer's own data.
     final signedIn = ref.watch(sessionProvider.select((s) => s.signedIn));
+    // Features the server switched off (core/remote_config.dart).
+    final remote = RemoteConfigScope.of(context);
+    final payOn = remote.isEnabled('pay');
+    final dealsOn = remote.isEnabled('deals');
+    final tab = !dealsOn && _tab == 2 ? 0 : _tab;
     final tabs = [
       HomeTab(key: ValueKey('home$_refresh$signedIn'), onScan: _scan, onOpenTab: _go, onExplore: _openExplore),
       ExploreTab(key: _explore),
-      const DealsTab(),
+      dealsOn ? const DealsTab() : const SizedBox.shrink(),
       LoyaltyTab(key: ValueKey('loyalty$_refresh$signedIn')),
     ];
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       extendBody: true,
-      body: IndexedStack(index: _tab, children: tabs),
+      body: IndexedStack(index: tab, children: tabs),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           color: FideliaColors.surface,
@@ -84,25 +90,26 @@ class _AppShellState extends ConsumerState<AppShell> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _NavItem(
-                icon: Icons.home_outlined, active: Icons.home_rounded, label: Strings.tabHome, selected: _tab == 0, onTap: () => _go(0)),
+                icon: Icons.home_outlined, active: Icons.home_rounded, label: Strings.tabHome, selected: tab == 0, onTap: () => _go(0)),
             _NavItem(
                 icon: Icons.explore_outlined,
                 active: Icons.explore_rounded,
                 label: Strings.tabExplore,
-                selected: _tab == 1,
+                selected: tab == 1,
                 onTap: () => _go(1)),
-            _PayButton(onTap: _scan),
-            _NavItem(
-                icon: Icons.local_offer_outlined,
-                active: Icons.local_offer_rounded,
-                label: Strings.tabDeals,
-                selected: _tab == 2,
-                onTap: () => _go(2)),
+            if (payOn) _PayButton(onTap: _scan),
+            if (dealsOn)
+              _NavItem(
+                  icon: Icons.local_offer_outlined,
+                  active: Icons.local_offer_rounded,
+                  label: Strings.tabDeals,
+                  selected: tab == 2,
+                  onTap: () => _go(2)),
             _NavItem(
                 icon: Icons.stars_outlined,
                 active: Icons.stars_rounded,
                 label: Strings.tabLoyalty,
-                selected: _tab == 3,
+                selected: tab == 3,
                 onTap: () => _go(3)),
           ],
         ),

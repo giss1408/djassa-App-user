@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/model/deal.dart';
 import '../core/model/venue.dart';
 import '../core/providers.dart';
+import '../core/remote_config.dart';
 import '../l10n/strings.dart';
 import '../ui/directions.dart';
 import '../ui/theme.dart';
@@ -73,7 +74,7 @@ class _VenueScreenState extends ConsumerState<VenueScreen> {
         ),
         actions: [if (v != null) FavoriteStar(venue: v, onDark: true)],
       ),
-      bottomNavigationBar: v == null || !v.acceptsPayment
+      bottomNavigationBar: v == null || !v.acceptsPayment || !RemoteConfigScope.of(context).isEnabled('pay')
           ? null
           : SafeArea(
               child: Padding(

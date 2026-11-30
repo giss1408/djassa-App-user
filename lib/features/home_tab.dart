@@ -6,6 +6,7 @@ import '../core/model/payment.dart';
 import '../core/model/venue.dart';
 import '../core/personal_lists.dart';
 import '../core/providers.dart';
+import '../core/remote_config.dart';
 import '../l10n/strings.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
@@ -141,15 +142,16 @@ class _HomeTabState extends ConsumerState<HomeTab> {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
               children: [
-                Expanded(
-                  child: _QuickAction(
-                    icon: Icons.qr_code_scanner_rounded,
-                    label: Strings.quickScan,
-                    color: Colors.white,
-                    background: FideliaColors.orangeDeep,
-                    onTap: widget.onScan,
+                if (RemoteConfigScope.of(context).isEnabled('pay'))
+                  Expanded(
+                    child: _QuickAction(
+                      icon: Icons.qr_code_scanner_rounded,
+                      label: Strings.quickScan,
+                      color: Colors.white,
+                      background: FideliaColors.orangeDeep,
+                      onTap: widget.onScan,
+                    ),
                   ),
-                ),
                 Expanded(
                   child: _QuickAction(
                     icon: Icons.explore_rounded,
@@ -168,19 +170,20 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                     onTap: _openPharmacies,
                   ),
                 ),
-                Expanded(
-                  child: _QuickAction(
-                    icon: Icons.local_offer_rounded,
-                    label: Strings.quickDeals,
-                    color: FideliaColors.green,
-                    background: FideliaColors.greenTint,
-                    onTap: () => widget.onOpenTab(2),
+                if (RemoteConfigScope.of(context).isEnabled('deals'))
+                  Expanded(
+                    child: _QuickAction(
+                      icon: Icons.local_offer_rounded,
+                      label: Strings.quickDeals,
+                      color: FideliaColors.green,
+                      background: FideliaColors.greenTint,
+                      onTap: () => widget.onOpenTab(2),
+                    ),
                   ),
-                ),
               ],
             ),
           ),
-          if (_featured == null || _featured!.isNotEmpty) ...[
+          if (RemoteConfigScope.of(context).isEnabled('deals') && (_featured == null || _featured!.isNotEmpty)) ...[
             const SizedBox(height: 28),
             Padding(
               padding: const EdgeInsets.only(left: 20, right: 10),
