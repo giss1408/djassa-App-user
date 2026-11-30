@@ -41,6 +41,12 @@ void main() {
     expect(find.textContaining(Strings.layawayRemaining), findsOneWidget);
   });
 
+  testWidgets('a status this build does not know is shown as in progress', (tester) async {
+    await _pump(tester, LayawayPlan.fromJson(_json(status: 'under_review')));
+    expect(find.text(Strings.layawayInProgress), findsOneWidget);
+    expect(find.textContaining(Strings.layawayRemaining), findsNothing);
+  });
+
   testWidgets('a paid plan tells the customer to collect it', (tester) async {
     await _pump(tester, LayawayPlan.fromJson(_json(status: 'completed', paid: 90000)));
     expect(find.text(Strings.layawayReady), findsOneWidget);

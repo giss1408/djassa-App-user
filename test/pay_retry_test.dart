@@ -6,6 +6,7 @@ import 'package:fidelia_user/core/net/api_client.dart';
 import 'package:fidelia_user/core/net/api_exception.dart';
 import 'package:fidelia_user/core/providers.dart';
 import 'package:fidelia_user/features/confirm_pay_screen.dart';
+import 'package:fidelia_user/features/wave_wait_screen.dart';
 import 'package:fidelia_user/l10n/strings.dart';
 import 'package:fidelia_user/ui/theme.dart';
 import 'package:flutter/material.dart';
@@ -47,6 +48,25 @@ class _FlakyApi extends FideliaApi {
       pointsAwarded: 50,
       createdAt: DateTime(2026),
     );
+  }
+}
+
+/// Answers every status question with [status].
+class _StatusApi extends FideliaApi {
+  _StatusApi(this.status)
+      : super(ApiClient(inner: MockClient((_) async => http.Response('{}', 500)), tokenProvider: () async => 't', baseUrl: 'http://x'));
+
+  final String status;
+  int asked = 0;
+
+  Payment at(String status) => Payment(
+        id: 1, venueId: 7, venueName: 'Maquis Test', amount: 500, walletProvider: 'wave', status: status, pointsAwarded: 0,
+        createdAt: DateTime(2026), checkoutUrl: 'https://pay.example/1');
+
+  @override
+  Future<Payment> payment(int id) async {
+    asked++;
+    return at(status);
   }
 }
 
@@ -99,6 +119,32 @@ void main() {
     expect(api.keys[0], api.keys[1], reason: 'same key => server returns the first payment');
     expect(api.amounts, [5000, 5000]);
     expect(find.text(Strings.paymentDone.toUpperCase()), findsOneWidget, reason: 'receipt shown');
+  });
+
+  test('a payment is settled only on a status this build knows to be final', () {
+    Payment at(String status) => Payment(
+        id: 1, venueId: 7, venueName: 'X', amount: 100, walletProvider: 'wave', status: status, pointsAwarded: 0, createdAt: DateTime(2026));
+    for (final status in ['succeeded', 'failed', 'cancelled', 'refund_pending', 'refunded', 'disputed']) {
+      expect(at(status).settled, isTrue, reason: status);
+    }
+    for (final status in ['created', 'pending', 'awaiting_operator']) {
+      expect(at(status).settled, isFalse, reason: status);
+    }
+  });
+
+  testWidgets('the wallet wait keeps waiting on a status this build does not know', (tester) async {
+    final api = _StatusApi('awaiting_operator');
+    await tester.pumpWidget(ProviderScope(
+      overrides: [fideliaApiProvider.overrideWithValue(api)],
+      child: MaterialApp(theme: fideliaTheme(), home: WaveWaitScreen(payment: api.at('pending'))),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(seconds: 1));
+    expect(api.asked, greaterThan(0));
+    expect(find.text(Strings.waveWaitTitle), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
   });
 
   test('each new payment gets a fresh 128-bit key', () {

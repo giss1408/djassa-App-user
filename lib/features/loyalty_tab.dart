@@ -412,7 +412,8 @@ class LayawayCard extends StatelessWidget {
         'cancelled' => plan.refundedAmount == null
             ? Strings.layawayCancelled
             : '${Strings.layawayCancelled} · ${_f(plan.refundedAmount!)} ${Strings.layawayRefunded}',
-        _ => '${Strings.layawayRemaining} ${_f(plan.remaining)} ${Strings.layawayBefore} ${Strings.shortDay(plan.dueBy)}',
+        'open' => '${Strings.layawayRemaining} ${_f(plan.remaining)} ${Strings.layawayBefore} ${Strings.shortDay(plan.dueBy)}',
+        _ => Strings.layawayInProgress, // a status added on the server later
       };
 
   @override

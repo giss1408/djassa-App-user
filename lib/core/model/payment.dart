@@ -67,6 +67,8 @@ class Payment {
   final int pointsAwarded;
   final DateTime createdAt;
 
+  /// The wallet's answer is final. A status this build does not know is not: the app keeps waiting rather than call it a failure.
+  bool get settled => const {'succeeded', 'failed', 'cancelled', 'refund_pending', 'refunded', 'disputed'}.contains(status);
   bool get succeeded => status == 'succeeded';
   bool get failed => status == 'failed';
   bool get awaitsWallet => status == 'pending' && checkoutUrl != null;

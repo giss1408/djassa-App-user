@@ -85,7 +85,7 @@ class _WaveWaitScreenState extends ConsumerState<WaveWaitScreen> with WidgetsBin
     _checking = true;
     try {
       final p = await ref.read(fideliaApiProvider).payment(widget.payment.id);
-      if (!mounted || p.status == 'pending') return;
+      if (!mounted || !p.settled) return;
       _done = true;
       _timer?.cancel();
       ref.read(usageTrackerProvider).track('payment_completed', {'wallet': 'wave', 'status': p.status});

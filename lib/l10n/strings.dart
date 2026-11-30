@@ -312,6 +312,7 @@ class Strings {
   static const layawayMoneyNote = 'L\'argent est gardé par le commerçant, pas par Fidelia. Il vous remet le produit quand le prix est atteint.';
   static const layawayPaid = 'payé sur';
   static const layawayRemaining = 'Reste';
+  static const layawayInProgress = 'En cours de traitement';
   static const layawayBefore = 'avant le';
   static const layawayReady = 'Payé : passez le récupérer';
   static const layawayDelivered = 'Remis';
