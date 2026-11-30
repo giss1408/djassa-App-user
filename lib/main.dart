@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'core/config/env.dart';
 import 'core/monitoring/error_reporter.dart';
@@ -10,6 +11,8 @@ import 'core/monitoring/usage_tracker.dart';
 import 'core/providers.dart';
 import 'core/push/firebase_push.dart';
 import 'core/push/offer_alerts.dart';
+import 'core/remote_config.dart';
+import 'core/remote_config_source.dart';
 import 'features/shell.dart';
 import 'features/venue_screen.dart';
 import 'l10n/strings.dart';
@@ -31,7 +34,16 @@ Future<void> main() async {
       usageTrackerProvider.overrideWithValue(usage),
       if (push != null) pushGatewayProvider.overrideWithValue(push),
     ],
-    child: FideliaUserApp(pushEnabled: push != null),
+    child: UpdateGate(
+      load: fetchRemoteConfig,
+      buildNumber: buildNumberOf(Env.appVersion),
+      title: Strings.updateTitle,
+      message: Strings.updateMessage,
+      button: Strings.updateButton,
+      theme: fideliaTheme(),
+      openUrl: (url) => launchUrl(url, mode: LaunchMode.externalApplication),
+      child: FideliaUserApp(pushEnabled: push != null),
+    ),
   ));
   // Whatever an earlier session could not send goes now, once.
   unawaited(reporter.flush());

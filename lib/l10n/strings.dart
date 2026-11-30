@@ -3,6 +3,11 @@
 class Strings {
   const Strings._();
 
+  // Version too old (core/remote_config.dart)
+  static const updateTitle = 'Mise à jour nécessaire';
+  static const updateMessage = "Cette version n'est plus prise en charge. Installez la nouvelle version pour continuer.";
+  static const updateButton = 'Mettre à jour';
+
   // Sign-in
   static const signInTitle = 'Bienvenue sur Fidelia';
   static const signInSubtitle = 'Vos maquis, votre pharmacie de garde, vos paiements et vos points, au même endroit.';
